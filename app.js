@@ -430,15 +430,20 @@ $('#mesas').onclick = e => {
 };
 
 /* ---------- Terremoto ---------- */
+// Se baja entero al abrir: iPad pide los audios por trozos y así también suena sin internet
+const trueno = new Audio();
+fetch('terremoto.m4a').then(r => r.ok ? r.blob() : Promise.reject()).then(b => { trueno.src = URL.createObjectURL(new Blob([b], { type: 'audio/mp4' })); trueno.load(); }).catch(() => {});
+
 function tiembla(quien) {
   const p = P;
+  if (trueno.src) { trueno.currentTime = 0; trueno.play().catch(() => {}); }
   $('#aviso').textContent = '¡Terremoto!'; $('#app').inert = true;
   document.body.classList.add('temblor'); navigator.vibrate?.([120, 40, 200, 40, 300, 60, 150]);
   setTimeout(() => {
     document.body.classList.remove('temblor'); $('#aviso').textContent = ''; $('#app').inert = false;
     if (P !== p || vista !== 'tabla') return;
     anota(P.enJuego, quien, true);
-  }, 1700);
+  }, 2800);
 }
 
 estilo(datos.estilo); pinta();
