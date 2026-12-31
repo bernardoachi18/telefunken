@@ -79,25 +79,26 @@ const SISMO = '<svg class="gr" viewBox="0 0 24 24" fill="currentColor" aria-hidd
 const TRAZO = { menos: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>', mas: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>', x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19"/></svg>', borra: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h13v14H8L2 12ZM12 9l5 6M17 9l-5 6"/></svg>' };
 
 /* ---------- Tabla ---------- */
-const enMesa = q => P && $(`.mesa[data-id="${P.id}"] ${q}`);
+const enMesa = q => P && $(`#mesas .mesa[data-id="${P.id}"] ${q}`);
 function pintaTabla() {
   const g = grupo(P);
   $('#app').classList.toggle('dos-mesas', g.length > 1);
   $('#mesas').innerHTML = g.map(p => pintaMesa(p, g.length > 1)).join('');
 }
-function pintaMesa(P, dos) {
+// ver: solo la tabla, sin botones (para mirar partidas antiguas)
+function pintaMesa(P, dos, ver = false) {
   const hay = jugadas(P) > 0, tot = totales(P), min = Math.min(...tot);
   const azar = () => `--r:${Math.random() * 160 | 0}`, h = dos ? 'h2' : 'h1';
   // Entre rondas no puede haber terremoto: en su lugar va «Siguiente ronda»
   const entre = !fin(P) && P.enJuego === null;
   return `<section class="mesa" data-id="${P.id}" ${dos ? `aria-label="Mesa ${P.mesa + 1}"` : ''}><header class="barra">
-    <${h} class="marca">${dos ? `<small>Mesa ${P.mesa + 1}</small>` : ''}${esc(fin(P) ? (dos ? resumen(P) : 'Telefunken') : `Turno de ${P.jugadores[P.turno]}`)}</${h}>
-    <div class="acciones"><button class="sismo" ${fin(P) || entre ? 'hidden' : ''}>${SISMO}<span>Terremoto</span></button><button class="siguiente" ${entre ? '' : 'hidden'}>${P.empezo && jugadas(P) ? 'Siguiente ronda' : 'Elegir ronda'}</button></div></header>
+    <${h} class="marca">${dos ? `<small>Mesa ${P.mesa + 1}</small>` : ''}${esc(ver ? resumen(P) : fin(P) ? (dos ? resumen(P) : 'Telefunken') : `Turno de ${P.jugadores[P.turno]}`)}</${h}>
+    <div class="acciones" ${ver ? 'hidden' : ''}><button class="sismo" ${fin(P) || entre ? 'hidden' : ''}>${SISMO}<span>Terremoto</span></button><button class="finalizar" ${fin(P) || entre ? 'hidden' : ''}>Finalizar ronda</button><button class="siguiente" ${entre ? '' : 'hidden'}>${P.empezo && jugadas(P) ? 'Siguiente ronda' : 'Elegir ronda'}</button></div></header>
   <div class="tele"><div class="tabla ${P.fichas.activo ? 'con-fichas' : ''}" data-n="${P.jugadores.length}" style="--n:${P.jugadores.length}">` +
     `<div class="f"><span></span>${P.jugadores.map(n => `<span class="nom"><b>${esc(n)}</b></span>`).join('')}</div>` +
     P.rondas.map((r, i) => {
       const cab = `<span class="ron">${icono(i)}<span>${RONDAS[i]}</span></span>`;
-      if (!r.lista) return `<button class="f ${P.enJuego === i ? 'actual' : ''}" data-r="${i}" aria-label="Anotar ${RONDAS[i]}${P.enJuego === i ? ', en juego' : ''}">${cab}${P.jugadores.map(() => '<span class="v vacia"><span></span></span>').join('')}</button>`;
+      if (!r.lista) return `<div class="f ${P.enJuego === i ? 'actual' : ''}" data-r="${i}">${cab}${P.jugadores.map(() => '<span class="v vacia"><span></span></span>').join('')}</div>`;
       const voz = P.jugadores.map((n, j) => `${n} ${puntos(r, j)}`).join(', ');
       return `<button class="f" data-r="${i}" aria-label="Corregir ${RONDAS[i]}${r.terremoto ? `, terremoto de ${esc(P.jugadores[r.seFue])}` : ''}. ${esc(voz)}">${cab}${P.jugadores.map((_, j) => {
         const c = j === r.seFue;
@@ -130,7 +131,9 @@ const PANTALLAS = {
   partidas() {
     const l = primeras().sort((a, b) => b.creada - a.creada);
     const fecha = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long', year: 'numeric' });
-    return `${volver}<h1>Partidas antiguas</h1>${l.length ? l.map(p => `<button data-a="abre:${p.id}" class="${acabada(p) ? '' : 'media'}">${grupo(p).map((q, i, g) => `<b>${g.length > 1 ? `Mesa ${i + 1}: ` : ''}${esc(resumen(q))}</b><small>${esc(nombres(q.jugadores))}</small>`).join('')}<small>${fecha.format(p.creada)}${acabada(p) ? '' : ', sin terminar'}</small></button>`).join('') : '<p>Todavía no hay partidas.</p>'}`;
+    if (!l.length) editando = false;
+    const fila = p => `<button data-a="ver:${p.id}" class="${acabada(p) ? '' : 'media'}">${grupo(p).map((q, i, g) => `<b>${g.length > 1 ? `Mesa ${i + 1}: ` : ''}${esc(resumen(q))}</b><small>${esc(nombres(q.jugadores))}</small>`).join('')}<small>${fecha.format(p.creada)}${acabada(p) ? '' : ', sin terminar'}</small></button>`;
+    return `<div class="arriba">${volver}${l.length ? `<button class="volver" data-a="edita" aria-pressed="${editando}">${editando ? 'Listo' : 'Editar'}</button>` : ''}</div><h1>Partidas antiguas</h1>${l.length ? `<div class="antiguas">${l.map(p => editando ? `<div class="editable">${fila(p)}<button class="quitar" data-a="quitar:${p.id}" aria-label="Borrar partida: ${esc(resumen(p))}">Borrar</button></div>` : fila(p)).join('')}</div>` : '<p>Todavía no hay partidas.</p>'}`;
   },
   final() {
     const g = grupo(P), dos = g.length > 1;
@@ -142,6 +145,7 @@ const PANTALLAS = {
   },
 };
 const nueva = { mesas: 1, n: [4, 4], nombres: [[], []] };
+let editando = false; // Partidas antiguas en modo borrar
 let luz = null;
 async function pantallaEncendida(si) {
   try { if (si && !luz) { luz = await navigator.wakeLock?.request('screen'); luz?.addEventListener('release', () => luz = null); } else if (!si) await luz?.release(); } catch {}
@@ -176,6 +180,10 @@ $('#hoja').onclick = e => {
   const b = e.target.closest('[data-a]'); if (!b) return;
   const [a, x] = b.dataset.a.split(':');
   if (a === 'abre') { P = datos.partidas.find(p => p.id === x); ve(`${acabada(P) ? 'final' : 'tabla'}-${x}`); }
+  else if (a === 'ver') { P = datos.partidas.find(p => p.id === x); muestra(captura); }
+  else if (a === 'quitar') { P = datos.partidas.find(p => p.id === x); muestra(borrar); }
+  else if (a === 'edita') { editando = !editando; pinta(); $('[data-a=edita]').focus(); }
+  else if (a === 'partidas') { editando = false; ve('partidas'); }
   else if (a === 'nueva') { const g = datos.partidas[0] ? grupo(datos.partidas[0]) : []; nueva.mesas = g.length || 1; [0, 1].forEach(k => { if (g[k]) { nueva.nombres[k] = [...g[k].jugadores]; nueva.n[k] = g[k].jugadores.length; } }); ve('nueva'); }
   else if (a === 'n' || a === 'n2' || a === 'mesas') { recoge(); if (a === 'mesas') nueva.mesas = +x; else nueva.n[a === 'n' ? 0 : 1] = +x; const y = $('#hoja').scrollTop; pinta(); $('#hoja').scrollTop = y; $(`[data-a="${a}:${x}"]`).focus({ preventScroll: true }); }
   else if (a === 'revancha') { crea(...grupo(P).map(p => [...p.jugadores])); veTabla(); }
@@ -200,7 +208,7 @@ $('#hoja').addEventListener('keydown', e => {
 let ed = null, dedonde = null; // ed: { i, r, sel, tocada }
 const cualMesa = () => P && grupo(P).length > 1 ? `<small>Mesa ${P.mesa + 1}</small>` : '';
 const cab = t => `<div class="cab"><h2 id="titulo">${t}</h2><button class="x" data-a="x" aria-label="Cerrar">${TRAZO.x}</button></div>`;
-function pon(html, c = '') { $('#panel').className = `panel ${c} ${P?.mesa && (c === 'anota' || c === 'compra') ? 'izq' : ''}`; // el de la mesa 2 sale a la izquierda, para no taparla
+function pon(html, c = '') { $('#panel').className = `panel ${c} `;
   $('#panel').innerHTML = html; }
 function muestra(dibuja) {
   dedonde = document.activeElement;
@@ -236,8 +244,13 @@ function compras() {
   pon(`<div class="cab"><h2 id="titulo">${icono(COMPRAS)}Compras${cualMesa()}</h2><button class="x" data-a="x" aria-label="Cerrar">${TRAZO.x}</button></div>
   <h3>Compras en ${RONDAS[i].toLowerCase()}</h3><div class="compras">${P.jugadores.map((n, j) => { const q = quedan(P, j); return `<div class="linea"><span>${esc(n)}<small>${usadas(P, j)} / ${P.fichas.n} compras</small></span>${pasos(j, r.compras[j], r.compras[j] > 0, q > 0, ` compra de ${esc(n)}`)}</div>`; }).join('')}</div>`, 'compra');
 }
+// La tabla de una partida antigua, como una captura: no se puede tocar
+function captura() {
+  const g = grupo(P), dos = g.length > 1;
+  pon(cab(new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long', year: 'numeric' }).format(P.creada)) + `<div class="capturas ${dos ? 'dos-mesas' : ''}" inert>${g.map(p => pintaMesa(p, dos, true)).join('')}</div>${acabada(P) ? '' : boton(`abre:${P.id}`, 'Continuar esta partida', '', 'ok')}`, 'captura');
+}
 function borrar() {
-  pon(cab('¿Borrar esta partida?') + `<p>Se pierden los puntos de ${esc(nombres(grupo(P).flatMap(p => p.jugadores)))}. No se puede deshacer.</p><div class="lista">${boton('menu', 'Conservar partida')}${boton('borrarsi', 'Borrar partida', '', 'peligro')}</div>`);
+  pon(cab('¿Borrar esta partida?') + `<p>Se pierden los puntos de ${esc(nombres(grupo(P).flatMap(p => p.jugadores)))}. No se puede deshacer.</p><div class="lista">${boton(vista === 'tabla' ? 'menu' : 'x', 'Conservar partida')}${boton('borrarsi', 'Borrar partida', '', 'peligro')}</div>`);
 }
 // Desde el inicio: cómo empiezan las compras en las partidas nuevas
 const deFabrica = () => ({ activo: false, n: FICHAS, ...datos.fichas });
@@ -253,26 +266,33 @@ function estilo(k) {
   document.documentElement.dataset.estilo = k;
   $('meta[name=theme-color]').content = k === 'noche' ? '#111718' : '#f7f2e8';
 }
-// quien: jugador que hizo el terremoto; se va con 0
-function anota(i, quien = null) {
-  const terremoto = quien !== null;
+// quien: jugador que se fue con 0 (o que hizo el terremoto). Sin él, se corrige una ronda ya jugada
+function anota(i, quien = null, terremoto = false) {
   const r = structuredClone(P.rondas[i]);
   if (!r.lista && !aMedias(r)) r.turno = P.turno;
-  if (terremoto) { r.terremoto = true; r.noBajo = false; r.seFue = quien; r.base[quien] = null; }
-  ed = { i, r, sel: 0, tocada: terremoto };
-  const f = falta(); ed.sel = f && r.seFue !== null ? f.j : 0;
+  if (terremoto) { r.terremoto = true; r.noBajo = false; }
+  ed = { i, r, sel: 0, tocada: quien !== null, error: '' };
+  if (quien !== null) ponQuien(quien);
+  ed.sel = sinPuntos() ?? P.jugadores.findIndex((_, j) => j !== r.seFue);
   if ($('#panel').hidden) muestra(panelRonda); else { panelRonda(); $('#panel .x').focus(); }
+}
+function ponQuien(j) { const { r } = ed; r.seFue = j; r.base[j] = null; if (j === r.turno) r.noBajo = false; }
+function finaliza() {
+  const r = P.rondas[P.enJuego];
+  if (r.terremoto && r.seFue !== null) anota(P.enJuego, r.seFue, true); // ya se sabe quién se fue
+  else muestra(quienSeFue);
 }
 // Al empezar cada ronda, el del turno elige cuál juega
 let trasElegir = null;
 function eligeRonda() {
   pon(`<div class="cab"><h2 id="titulo">${esc(P.jugadores[P.turno])}, ¿qué ronda juegas?${cualMesa()}</h2><button class="x" data-a="x" aria-label="Cerrar">${TRAZO.x}</button></div>
   <div class="rondas">${P.rondas.map((r, i) => r.lista ? '' : `<button data-a="juega:${i}" aria-pressed="${P.enJuego === i}">${icono(i)}<span>${RONDAS[i]}</span></button>`).join('')}</div>
-  <div class="pie"><span></span><button data-a="otroturno">Cambiar turno</button></div>`, 'pop');
+`, 'pop');
 }
 function preguntaRonda(luego = null) { trasElegir = luego; if ($('#panel').hidden) muestra(eligeRonda); else { eligeRonda(); $('#panel .x').focus(); } }
 const tarjetas = (a, titulo) => pon(cab(titulo + cualMesa()) + `<div class="rondas quienes" style="--c:${Math.min(4, P.jugadores.length)}">${P.jugadores.map((n, j) => `<button data-a="${a}:${j}"><span>${esc(n)}</span></button>`).join('')}</div>`, 'pop');
 const quienEmpieza = () => tarjetas('empieza', '¿Quién empieza?');
+const quienSeFue = () => tarjetas('sefue', '¿Quién se fue?');
 const quienTerremoto = () => tarjetas('hizo', '¿Quién hizo el terremoto?');
 // Pide la ronda; si solo queda una, la pone en juego sin preguntar
 function siguienteRonda() {
@@ -288,25 +308,40 @@ function ponEnJuego(i) {
   P.enJuego = i; P.cambio = Date.now(); guarda();
 }
 function abreCompras() { compraDe = P.enJuego; if (compraDe === null) preguntaRonda('compras'); else muestra(compras); }
-function falta() {
-  const { r } = ed;
-  if (r.seFue === null) return { t: r.terremoto ? 'Marca quién hizo el terremoto' : 'Marca quién se fue' };
-  const j = P.jugadores.findIndex((_, j) => j !== r.seFue && !r.base[j]);
-  return j < 0 ? null : { j, t: `Faltan los puntos de ${P.jugadores[j]}` };
+// Jugador que falta por anotar, empezando después del elegido
+function sinPuntos() {
+  const n = P.jugadores.length, { r, sel } = ed;
+  for (let k = 0; k < n; k++) { const j = (sel + k) % n; if (j !== r.seFue && !r.base[j]) return j; }
+  return null;
 }
+const malPuntos = v => v % 5 !== 0; // en telefunken todo va de 5 en 5
 function panelRonda() {
-  const { i, r, sel } = ed, f = falta();
-  pon(`<div class="cab"><h2 id="titulo">${icono(i)}${RONDAS[i]}${cualMesa()}</h2>${r.terremoto ? '<button class="tag" data-a="quita" >Quitar terremoto</button>' : ''}<button class="x" data-a="x" aria-label="Cerrar">${TRAZO.x}</button></div>
+  const { i, r, sel, error } = ed, lista = P.rondas[i].lista;
+  const faltaOtro = P.jugadores.some((_, j) => j !== r.seFue && j !== sel && !r.base[j]);
+  pon(`<div class="cab"><h2 id="titulo">${icono(i)}${RONDAS[i]}${cualMesa()}</h2>${r.terremoto ? '<button class="tag" data-a="quita">Quitar terremoto</button>' : ''}<button class="x" data-a="x" aria-label="Cerrar">${TRAZO.x}</button></div>
   <div class="quien">${P.jugadores.map((n, j) => {
-    const k = factor(r, j), b = r.base[j], turno = j === r.turno, fue = j === r.seFue;
-    const val = fue ? '<strong class="gana">Se fue</strong>' : `<strong>${b === null ? '–' : k > 1 ? `${b * k}<small>${b} x${k}</small>` : b}</strong>`;
-    return `<div class="jug ${j === sel ? 'sel' : ''}"><button class="n" data-a="j:${j}" aria-pressed="${j === sel}"><span>${esc(n)}${turno ? '<small>De turno</small>' : ''}</span>${val}</button>${turno && !r.terremoto && !fue ? `<button class="no" data-a="nobajo" aria-pressed="${r.noBajo}">No se<br>bajó x2</button>` : ''}</div>`;
+    const k = factor(r, j), b = r.base[j], turno = j === r.turno, nota = turno ? '<small>De turno</small>' : '';
+    if (j === r.seFue) return `<div class="jug"><div class="n"><span>${esc(n)}${nota}</span><strong class="gana">${r.terremoto ? 'Terremoto' : 'Se fue'}</strong></div></div>`;
+    const val = `<strong>${b === null ? '–' : k > 1 ? `${b * k}<small>${b} x${k}</small>` : b}</strong>`;
+    return `<div class="jug ${j === sel ? 'sel' : ''}"><button class="n" data-a="j:${j}" aria-pressed="${j === sel}"><span>${esc(n)}${nota}</span>${val}</button>${turno && !r.terremoto ? `<button class="no" data-a="nobajo" aria-pressed="${r.noBajo}">No se<br>bajó x2</button>` : ''}</div>`;
   }).join('')}</div>
-  <div class="tecl">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-a="d:${d}">${d}</button>`).join('')}<button class="fue" data-a="fue">Se fue</button><button data-a="d:0">0</button><button data-a="borra" aria-label="Borrar número">${TRAZO.borra}</button></div>
-  <div class="pie">${f || !P.rondas[i].lista ? `<span class="falta" role="status">${f ? esc(f.t) : ''}</span>` : `<button data-a="vacia">Vaciar ronda</button>${P.fichas.activo && i !== TRIO ? '<button data-a="compras">Compras</button>' : ''}`}<button data-a="turno">Cambiar turno</button></div>
-  <button class="ok" data-a="ok">${f ? 'Siguiente jugador' : 'Guardar ronda'}</button>`, 'anota');
-  const s = $('.jug.sel'), q = $('.quien'); // solo la lista, nunca la página
-  if (s.offsetTop < q.scrollTop || s.offsetTop + s.offsetHeight > q.scrollTop + q.clientHeight) q.scrollTop = s.offsetTop - 8;
+  <div class="tecl">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-a="d:${d}">${d}</button>`).join('')}<button class="cero2" data-a="d:0">0</button><button data-a="borra" aria-label="Borrar número">${TRAZO.borra}</button></div>
+  <div class="falta ${error ? 'mal' : ''}" role="status">${esc(error || `Puntos de ${P.jugadores[sel]}, de 5 en 5`)}</div>
+  ${lista ? `<div class="pie"><button data-a="vacia">Vaciar ronda</button><button data-a="otrofue">Cambiar quién se fue</button>${P.fichas.activo && i !== TRIO ? '<button data-a="compras">Compras</button>' : ''}</div>` : ''}
+  <button class="ok" data-a="ok">${faltaOtro ? 'Siguiente jugador' : 'Guardar ronda'}</button>`, 'anota');
+  const e = $('.jug.sel'), q = $('.quien'); // solo la lista, nunca la página
+  if (e.offsetTop < q.scrollTop || e.offsetTop + e.offsetHeight > q.scrollTop + q.clientHeight) q.scrollTop = e.offsetTop - 8;
+}
+// Pasa al siguiente o guarda; no deja seguir con un número que no sea múltiplo de 5
+function avanza() {
+  const { r, sel } = ed, malo = malPuntos(r.base[sel] ?? 0) ? sel : null;
+  if (malo !== null) { ed.error = `${r.base[sel]} no vale: solo múltiplos de 5`; return; }
+  const j = sinPuntos();
+  if (j === sel) { ed.error = `Faltan los puntos de ${P.jugadores[j]}`; return; }
+  if (j !== null) { ed.sel = j; return; }
+  const otro = r.base.findIndex((b, k) => k !== r.seFue && malPuntos(b));
+  if (otro >= 0) { ed.sel = otro; ed.error = `${r.base[otro]} no vale: solo múltiplos de 5`; return; }
+  return true;
 }
 $('#panel').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -331,10 +366,11 @@ $('#panel').onclick = e => {
   if (a === 'estilo') { datos.estilo = x; estilo(x); guarda(); ajustes(); return $(`#panel [data-a="${b.dataset.a}"]`).focus(); }
   if (a === 'inicio') return ve('inicio');
   if (a === 'final') return ve(`final-${P.id}`);
-  if (a === 'borrarsi') { datos.partidas = datos.partidas.filter(p => p.grupo !== P.grupo); guarda(); ed = null; $('#velo').hidden = $('#panel').hidden = true; $('#app').inert = $('#hoja').inert = false; P = null; location.replace('#inicio'); return; }
+  if (a === 'abre') return ve(`tabla-${x}`);
+  if (a === 'borrarsi') { datos.partidas = datos.partidas.filter(p => p.grupo !== P.grupo); guarda(); ed = null; $('#velo').hidden = $('#panel').hidden = true; $('#app').inert = $('#hoja').inert = false; P = null; if (vista === 'partidas') pinta(); else location.replace('#inicio'); return; }
   if (a === 'ronda') { P = datos.partidas.find(p => p.id === x); if (P.empezo) return preguntaRonda(); quienEmpieza(); return $('#panel .x').focus(); }
-  if (a === 'otroturno') { P.turno = (P.turno + 1) % P.jugadores.length; const e = P.rondas[P.enJuego]; if (e) { e.turno = P.turno; e.noBajo = false; } guarda(); eligeRonda(); return $('#panel [data-a=otroturno]').focus(); }
   if (a === 'empieza') { P.turno = +x; P.empezo = true; guarda(); pintaTabla(); return preguntaRonda(); }
+  if (a === 'sefue') { if (ed) { ponQuien(+x); ed.tocada = true; ed.sel = sinPuntos() ?? P.jugadores.findIndex((_, j) => j !== ed.r.seFue); panelRonda(); return $('#panel .ok').focus({ preventScroll: true }); } return anota(P.enJuego, +x); }
   if (a === 'hizo') { cierra(); return tiembla(+x); }
   if (a === 'juega') {
     const luego = trasElegir; trasElegir = null; ponEnJuego(+x); cierra();
@@ -344,16 +380,16 @@ $('#panel').onclick = e => {
   if (a === 'compras') { compraDe = ed.i; if (ed.tocada && !P.rondas[ed.i].lista) P.rondas[ed.i] = ed.r; ed = null; compras(); return $('#panel .x').focus(); }
   if (!ed) return;
   if (a === 'vacia') return vaciaRonda();
-  const { r } = ed, s = ed.sel, n = P.jugadores.length;
+  if (a === 'otrofue') { quienSeFue(); return $('#panel .x').focus(); }
+  const { r } = ed, s = ed.sel;
+  ed.error = '';
   if (a !== 'j' && a !== 'ok') ed.tocada = true;
   if (a === 'j') ed.sel = +x;
-  if (a === 'd') { if (r.seFue === s) { r.seFue = null; r.base[s] = null; } const v = +`${r.base[s] ?? ''}${x}`; if (v <= 999) r.base[s] = v || null; }
-  if (a === 'borra') { if (r.seFue === s) r.seFue = null; r.base[s] = Math.floor((r.base[s] ?? 0) / 10) || null; }
-  if (a === 'fue') { r.seFue = s; r.base[s] = null; if (s === r.turno) r.noBajo = false; ed.sel = falta()?.j ?? s; }
+  if (a === 'd') { const v = +`${r.base[s] ?? ''}${x}`; if (v <= 995) r.base[s] = v || null; }
+  if (a === 'borra') r.base[s] = Math.floor((r.base[s] ?? 0) / 10) || null;
   if (a === 'nobajo') r.noBajo = !r.noBajo;
   if (a === 'quita') r.terremoto = false;
-  if (a === 'turno') { r.turno = (r.turno + 1) % n; r.noBajo = false; }
-  if (a === 'ok') { if (!falta()) return guardaRonda(); ed.sel = (s + 1) % n; }
+  if (a === 'ok' && avanza()) return guardaRonda();
   panelRonda();
   ($(`#panel [data-a="${b.dataset.a}"]`) ?? $('#panel .ok')).focus({ preventScroll: true });
 };
@@ -374,8 +410,8 @@ function guardaRonda() {
 document.addEventListener('keydown', e => {
   if ($('#panel').hidden) return;
   if (e.key === 'Escape') cierra();
-  else if (ed && /^\d$/.test(e.key)) $(`#panel [data-a="d:${e.key}"]`).click();
-  else if (ed && e.key === 'Backspace') $('#panel [data-a=borra]').click();
+  else if (ed && /^\d$/.test(e.key)) $(`#panel [data-a="d:${e.key}"]`)?.click();
+  else if (ed && e.key === 'Backspace') $('#panel [data-a=borra]')?.click();
   else if (e.key === 'Tab') {
     const b = [...$('#panel').querySelectorAll('button')], u = b.length - 1, k = b.indexOf(document.activeElement);
     if (e.shiftKey && k <= 0) { e.preventDefault(); b[u].focus(); } else if (!e.shiftKey && k === u) { e.preventDefault(); b[0].focus(); }
@@ -389,9 +425,8 @@ $('#mesas').onclick = e => {
   if (f.matches('.siguiente')) return siguienteRonda();
   if (f.matches('.sismo')) { if (!document.body.classList.contains('temblor')) muestra(quienTerremoto); return; }
   if (f.matches('.fichas')) return abreCompras();
-  const i = +f.dataset.r;
-  if (P.rondas[i].lista || P.enJuego === i) anota(i);
-  else { P.empezo = true; ponEnJuego(i); pintaTabla(); enMesa(`[data-r="${i}"]`).focus({ preventScroll: true }); }
+  if (f.matches('.finalizar')) return finaliza();
+  anota(+f.dataset.r); // ronda ya jugada: corregir
 };
 
 /* ---------- Terremoto ---------- */
@@ -402,7 +437,7 @@ function tiembla(quien) {
   setTimeout(() => {
     document.body.classList.remove('temblor'); $('#aviso').textContent = ''; $('#app').inert = false;
     if (P !== p || vista !== 'tabla') return;
-    anota(P.enJuego, quien);
+    anota(P.enJuego, quien, true);
   }, 1700);
 }
 

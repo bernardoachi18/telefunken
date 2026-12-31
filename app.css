@@ -14,7 +14,7 @@ button{user-select:none;-webkit-user-select:none;font:inherit;color:inherit;back
 #app{position:relative;height:100dvh;display:flex;padding:var(--arriba) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
 
 #mesas{flex:1;min-width:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);gap:10px}
-.mesa{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+.mesa{container:mesa/inline-size;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
 #menu{position:absolute;z-index:1;top:var(--arriba);right:max(10px,env(safe-area-inset-right));width:52px;height:48px;display:grid;place-items:center;border-radius:24px}
 #menu:active{background:var(--fila)}#menu svg{width:26px}
 .barra{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:0 58px 0 12px}
@@ -23,12 +23,13 @@ button{user-select:none;-webkit-user-select:none;font:inherit;color:inherit;back
 .acciones{display:flex;gap:6px;align-items:center}
 .acciones button{min-width:48px;min-height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center;gap:8px}
 .acciones button:active{background:var(--fila)}
-.acciones .siguiente{padding:0 20px;font-size:20px;font-weight:600;line-height:1;background:var(--tinta);color:var(--fondo)}
-.acciones .siguiente:active{opacity:.8}
+.acciones :is(.siguiente,.finalizar){white-space:nowrap;padding:0 20px;font-size:20px;font-weight:600;line-height:1;background:var(--tinta);color:var(--fondo)}
+.acciones :is(.siguiente,.finalizar):active{opacity:.8}
 .acciones svg{width:26px}
 .menu svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .sismo{padding:0 16px;font-size:20px;font-weight:600;color:var(--acento)}
-.sismo:disabled{opacity:.4;cursor:default}
+/* Sin sitio para dos botones con texto: Terremoto queda solo con su icono */
+@container mesa (max-width:460px){.sismo span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.acciones .sismo{padding:0 11px}.acciones :is(.siguiente,.finalizar){padding:0 15px;font-size:18px}}
 
 .tele{flex:1;min-height:0;container-type:size}
 .tabla{height:100%;display:grid;grid-template-rows:.8fr repeat(7,1fr) 1.15fr;--num:min(6.8cqh,calc(34cqw/var(--n)))}
@@ -53,7 +54,7 @@ button{user-select:none;-webkit-user-select:none;font:inherit;color:inherit;back
 .rondas svg{height:clamp(30px,5vw,44px);width:auto;max-width:90%}
 .rondas [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--tinta)}
 .quienes{grid-template-columns:repeat(var(--c),minmax(0,1fr));margin-bottom:6px}.quienes button{min-height:76px}.quienes span{max-width:100%;overflow-wrap:anywhere;font-size:clamp(16px,2.6vw,24px)}
-.panel.pop{inset:0;margin:auto;width:min(640px,100% - 24px);height:fit-content;border-radius:26px;padding:18px 18px 12px}
+.panel.pop{width:min(640px,100% - 24px);padding:18px}
 .linea{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:4px 4px 4px 14px;border-radius:14px;background:var(--fila);font-size:21px;font-weight:600}
 .linea small,.elige small,.lista small{display:block;font-size:16px;font-weight:500;color:var(--suave)}.lista b{font-weight:600}
 .pasos{display:flex;align-items:center;flex:none}.pasos b{min-width:1.4em;text-align:center;font-size:27px;font-weight:600}
@@ -80,12 +81,16 @@ button{user-select:none;-webkit-user-select:none;font:inherit;color:inherit;back
 .hoja h1{font-size:44px;line-height:1.05;font-weight:600;margin-bottom:12px;overflow-wrap:anywhere}
 .hoja h2{font-size:18px;font-weight:600;color:var(--suave);margin-top:6px}
 .hoja[data-v=partidas],.hoja[data-v=nueva]{justify-content:flex-start;padding-top:calc(var(--arriba) + 34px)}
-.hoja>button,.hoja form>button,.lista button{min-height:58px;padding:10px 18px;border-radius:16px;text-align:left;font-size:22px;font-weight:600;background:var(--fila)}
+.hoja>button,.antiguas button,.hoja form>button,.lista button{min-height:58px;padding:10px 18px;border-radius:16px;text-align:left;font-size:22px;font-weight:600;background:var(--fila)}
 .hoja .fuerte{background:var(--tinta);color:var(--fondo)}
-.hoja>button b{font-weight:600;display:block}.hoja small{font-size:17px;font-weight:500;display:block;color:var(--suave);line-height:1.3}
+.hoja>button b,.antiguas b{font-weight:600;display:block}.hoja small{font-size:17px;font-weight:500;display:block;color:var(--suave);line-height:1.3}
 .hoja .fuerte small{color:inherit}
 .hoja .media{box-shadow:inset 0 0 0 2px var(--acento)}
-.hoja>.volver{align-self:flex-start;min-height:48px;padding:0 22px;margin-bottom:6px;border-radius:14px;font-size:19px}
+.arriba{display:flex;justify-content:space-between}
+.antiguas{display:grid;gap:10px}
+.editable{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.antiguas .quitar{padding:0 20px;background:var(--acento);color:var(--fondo);font-size:19px}
+.hoja .volver{background:var(--fila);font-weight:600;align-self:flex-start;min-height:48px;padding:0 22px;margin-bottom:6px;border-radius:14px;font-size:19px}
 .cuantos{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .cuantos button,.cuantas button{min-height:54px;border-radius:14px;background:var(--fila);font-size:24px;font-weight:600}
 .cuantos [aria-pressed=true],.cuantas [aria-pressed=true]{background:var(--tinta);color:var(--fondo)}
@@ -105,13 +110,17 @@ button{user-select:none;-webkit-user-select:none;font:inherit;color:inherit;back
 .lista{display:grid;gap:8px}
 .lista .suave{background:none;color:var(--suave)}
 .lista .peligro{background:var(--acento);color:var(--fondo)}
+.panel.captura{width:min(980px,100% - 24px);height:min(820px,100dvh - 24px - env(safe-area-inset-top))}
+.capturas{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);gap:20px}
+.capturas .barra{min-height:0;padding:0 6px}.capturas .mesa{gap:4px}.capturas .marca{font-size:21px;text-align:left}
+.panel.captura .ok{flex:none}
 .panel h3{font-size:18px;font-weight:600;color:var(--suave);margin-top:8px}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .opc{min-height:52px;border-radius:16px;background:var(--fila);font-size:20px;font-weight:600}
 .opc[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--tinta)}
 
 .velo{position:fixed;inset:0;background:#0007}
-.panel{position:fixed;z-index:3;inset:auto 0 0;max-height:96dvh;background:var(--fondo);border-radius:26px 26px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;box-shadow:0 -8px 40px #0005;overflow:auto}
+.panel{position:fixed;z-index:3;inset:0;margin:auto;width:min(520px,100% - 24px);height:fit-content;max-height:calc(100dvh - 24px - env(safe-area-inset-top));background:var(--fondo);border-radius:26px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 50px #0006;overflow:auto}
 .panel h2{font-size:28px;display:flex;align-items:center;gap:12px;flex:1}
 .panel h2 svg{height:34px}
 .panel h2 small{font-size:17px;font-weight:500;color:var(--suave);white-space:nowrap}
@@ -120,7 +129,7 @@ button{user-select:none;-webkit-user-select:none;font:inherit;color:inherit;back
 .x svg,.tecl svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
 .quien{display:grid;gap:6px;position:relative;scrollbar-width:thin;scrollbar-color:var(--suave) transparent}
 .jug{display:flex;align-items:stretch;border-radius:14px;background:var(--fila);min-height:50px}
-.jug>button{min-height:50px}
+.jug>*{min-height:50px}
 .jug .n{flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px;text-align:left;font-size:21px;border-radius:14px;min-width:0}
 .jug .n strong{font-size:27px;line-height:1;white-space:nowrap;text-align:right}
 .jug .n strong small{margin-top:3px;font-weight:500}
@@ -132,7 +141,8 @@ button{user-select:none;-webkit-user-select:none;font:inherit;color:inherit;back
 .tecl{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 .tecl button{min-height:50px;border-radius:14px;background:var(--fila);font-size:27px;font-weight:600}
 .tecl button:active{background:var(--linea)}
-.tecl .fue{background:var(--cero);color:var(--acento);font-size:21px}
+.tecl .cero2{grid-column:span 2}
+.falta{min-height:24px;color:var(--suave);text-align:center}.falta.mal{color:var(--acento);font-weight:600}
 .ok{min-height:56px;border-radius:16px;background:var(--tinta);color:var(--fondo);font-size:22px}
 .pie{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--suave)}.pie button{min-height:44px;padding:0 4px;white-space:nowrap;text-decoration:underline;text-underline-offset:4px}
 .tag{color:var(--acento);font-size:18px}
@@ -140,7 +150,8 @@ button{user-select:none;-webkit-user-select:none;font:inherit;color:inherit;back
 .grieta{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;fill:none;stroke:var(--acento);stroke-width:7;stroke-linejoin:bevel;opacity:0}
 .grieta path{vector-effect:non-scaling-stroke;stroke-dasharray:3000;stroke-dashoffset:3000}
 
-@media (orientation:landscape) and (min-width:700px){.panel{inset:0 0 0 auto;width:min(430px,56vw);border-radius:26px 0 0 26px;padding-top:max(16px,var(--arriba))}.ok{margin-top:auto}.panel.izq{inset:0 auto 0 0;border-radius:0 26px 26px 0;padding-left:max(16px,env(safe-area-inset-left))}}
+/* Anotar en horizontal: jugadores a la izquierda, teclado a la derecha */
+@media (orientation:landscape) and (min-width:640px){.panel.anota{width:min(800px,100% - 24px);display:grid;grid-template-columns:1.1fr 1fr;grid-template-rows:auto auto auto auto 1fr;gap:10px 18px}.anota .cab{grid-column:1/-1}.anota .quien{grid-row:2/6;align-content:start;overflow:auto}.anota .ok{align-self:end}.panel.compra{width:min(720px,100% - 24px)}.compras{grid-template-columns:1fr 1fr}}
 @media (orientation:landscape) and (max-height:500px){
  #app:not(.dos-mesas) :is(.mesa){flex-direction:row-reverse;gap:4px}
  #app:not(.dos-mesas) #menu{width:76px}
@@ -148,13 +159,13 @@ button{user-select:none;-webkit-user-select:none;font:inherit;color:inherit;back
  #app:not(.dos-mesas) .marca{font-size:16px;line-height:1.1;text-align:center;width:100%;overflow-wrap:anywhere;order:1}
  #app:not(.dos-mesas) .acciones{width:100%}
  #app:not(.dos-mesas) .sismo{flex-direction:column;gap:0;padding:8px 0;font-size:16px;width:100%}
- #app:not(.dos-mesas) .siguiente{padding:10px 4px;font-size:16px;width:100%;border-radius:16px}
+ #app:not(.dos-mesas) .acciones{flex-direction:column}#app:not(.dos-mesas) .acciones :is(.siguiente,.finalizar){white-space:normal;padding:10px 4px;font-size:16px;width:100%;border-radius:16px}
  .ron{font-size:12px;gap:2px}.ron svg{height:20px}
  .panel{padding:8px 14px;gap:8px}.panel h2{font-size:22px}
- .panel.compra{width:min(620px,84vw)}.compras{grid-template-columns:1fr 1fr}.linea{min-height:52px;padding-left:10px;font-size:19px}
+ .linea{min-height:52px;padding-left:10px;font-size:19px}
  .con-fichas .ron svg{height:17px}
  .panel.pop{padding:10px 16px 6px}.rondas button{min-height:88px}
- .panel.anota{width:min(620px,84vw);display:grid;grid-template-columns:1.15fr 1fr;grid-template-rows:auto 1fr auto auto;gap:6px 12px}.anota .cab{grid-column:1/-1}.quien{grid-row:2/5;align-content:start;overflow:auto}.tecl{gap:5px}.tecl button{min-height:44px}.ok{min-height:46px;margin:0}
+ .panel.anota{gap:5px 12px;padding:8px 14px 10px}.anota .falta{min-height:20px;font-size:16px}.pie button{min-height:44px;font-size:16px}.tecl{gap:5px}.tecl button{min-height:44px}.ok{min-height:46px}
  .hoja,.hoja[data-v=partidas],.hoja[data-v=nueva]{padding-top:max(20px,env(safe-area-inset-top));padding-bottom:14px}.hoja h1{font-size:34px;margin-bottom:4px}.hoja:not(.ancha) .campos{grid-template-columns:1fr 1fr}
  .hoja[data-v=inicio]{padding-inline:max(20px,calc(50% - 320px));display:grid;grid-template-columns:1fr 1fr;align-content:safe center}.hoja[data-v=inicio] h1,.hoja[data-v=inicio] .fuerte{grid-column:1/-1}
 }
@@ -166,6 +177,10 @@ button{user-select:none;-webkit-user-select:none;font:inherit;color:inherit;back
 @media (orientation:landscape){.dos-mesas #mesas{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}.dos-mesas .mesa:first-child .barra{padding-right:0}.dos-mesas .mesa{gap:6px}}
 @media (orientation:portrait){.dos-mesas #mesas{grid-template-rows:repeat(2,minmax(400px,1fr));gap:16px;overflow:auto}.dos-mesas .mesa+.mesa .barra{padding-right:0}}
 @media (max-width:900px) and (max-height:500px){.dos-mesas .mesa{gap:0}.dos-mesas .acciones button{padding:0 8px}.dos-mesas .acciones svg{width:20px}}
+
+@media (orientation:landscape){.capturas.dos-mesas{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media (orientation:portrait){.capturas.dos-mesas{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}}
+@media (orientation:landscape) and (max-height:500px){.panel.captura{padding:4px 14px 8px}.panel.captura .cab{margin-bottom:-6px}.capturas .marca{font-size:17px}}
 
 @keyframes tiembla{0%,100%{transform:none}8%{transform:translate(-14px,6px) rotate(-1.2deg)}18%{transform:translate(13px,-9px) rotate(1.3deg)}28%{transform:translate(-12px,-6px) rotate(-1deg)}38%{transform:translate(11px,8px) rotate(.9deg)}50%{transform:translate(-9px,5px) rotate(-.7deg)}62%{transform:translate(7px,-5px) rotate(.5deg)}75%{transform:translate(-4px,3px)}88%{transform:translate(2px,-1px)}}
 @keyframes salta{0%,100%{transform:none}20%{transform:translateY(-45%) rotate(-16deg)}45%{transform:translateY(22%) rotate(12deg)}70%{transform:translateY(-14%) rotate(-6deg)}}
@@ -181,8 +196,9 @@ button{user-select:none;-webkit-user-select:none;font:inherit;color:inherit;back
 .error{position:fixed;z-index:7;inset:auto 12px max(12px,env(safe-area-inset-bottom));padding:14px 18px;border-radius:14px;background:var(--acento);color:var(--fondo);font-weight:600}
 .panel p{font-size:20px;line-height:1.35}
 /* Muchos jugadores: el panel en columna usa dos por fila */
-@media (max-height:900px) and (min-height:501px){.quien:has(.jug:nth-child(6)){grid-template-columns:1fr 1fr}.quien:has(.jug:nth-child(6)) .n{padding:0 10px;font-size:19px}.quien:has(.jug:nth-child(6)) .no{padding:0 6px;font-size:14px}.quien:has(.jug:nth-child(6)) strong{font-size:22px}}
+@media (orientation:portrait) and (max-height:900px){.quien:has(.jug:nth-child(6)){grid-template-columns:1fr 1fr}.quien:has(.jug:nth-child(6)) .n{padding:0 10px;font-size:19px}.quien:has(.jug:nth-child(6)) .no{padding:0 6px;font-size:14px}.quien:has(.jug:nth-child(6)) strong{font-size:22px}}
 /* Muchos jugadores en pantalla estrecha: nombres en vertical para que se lean enteros */
 @container (max-width:620px){.tabla:is([data-n="6"],[data-n="7"],[data-n="8"]){grid-template-rows:88px repeat(7,1fr) 1.15fr}.tabla.con-fichas:is([data-n="6"],[data-n="7"],[data-n="8"]){grid-template-rows:88px repeat(8,1fr) 1.15fr}.tabla:is([data-n="6"],[data-n="7"],[data-n="8"]) .nom{writing-mode:vertical-rl;rotate:180deg;justify-content:flex-start;padding:6px 0 0;font-size:17px}}
 ::selection{background:var(--cero);color:var(--tinta)}
 @container (max-height:345px) or ((max-height:400px) and (max-width:620px)){.ron,.con-fichas .ron{font-size:11px;gap:1px}.ron svg,.con-fichas .ron svg{height:14px}.tabla:is([data-n="6"],[data-n="7"],[data-n="8"]){grid-template-rows:68px repeat(7,1fr) 1.1fr}.tabla.con-fichas:is([data-n="6"],[data-n="7"],[data-n="8"]){grid-template-rows:68px repeat(8,1fr) 1.1fr}.tabla:is([data-n="6"],[data-n="7"],[data-n="8"]) .nom{font-size:14px;padding-top:3px}.tot .ron{font-size:15px}}
+@container (max-height:300px){.captura .ron span{display:none}}
