@@ -1,7 +1,7 @@
 @font-face{font-family:"Barlow Condensed";font-weight:500;font-display:swap;src:url(barlow-500.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(barlow-600.woff2) format("woff2")}
-:root{color-scheme:light;--fondo:#f7f2e8;--fila:#ede5d5;--tinta:#2b231d;--suave:#6f6358;--linea:#e2d8c6;--acento:#a33a0a;--cero:#f6dcc6}
-[data-estilo=noche]{color-scheme:dark;--fondo:#111718;--fila:#1b2425;--tinta:#eef2ee;--suave:#9aa8a6;--linea:#243031;--acento:#ffc95c;--cero:#37301d}
+:root{color-scheme:light;--fondo:#f7f2e8;--fila:#ede5d5;--tinta:#2b231d;--suave:#6f6358;--linea:#e2d8c6;--acento:#a33a0a;--cero:#f6dcc6;--tecla:#fffdf8;--canto:#cfc2ab}
+[data-estilo=noche]{color-scheme:dark;--fondo:#111718;--fila:#1b2425;--tinta:#eef2ee;--suave:#9aa8a6;--linea:#243031;--acento:#ffc95c;--cero:#37301d;--tecla:#2d3a3b;--canto:#0b1011}
 /* Instalada en el iPad, el sistema difumina la franja de arriba: todo empieza por debajo */
 :root{--arriba:max(10px,env(safe-area-inset-top))}
 @media (display-mode:standalone) and (min-height:501px){:root{--arriba:calc(env(safe-area-inset-top) + 28px)}}
@@ -138,11 +138,11 @@ button{user-select:none;-webkit-user-select:none;font:inherit;color:inherit;back
 .jug .no{padding:0 12px;border-left:2px solid var(--fondo);font-size:16px;line-height:1.05}
 .jug .no[aria-pressed=true]{background:var(--tinta);color:var(--fondo);border-radius:0 14px 14px 0}
 .jug .gana{background:var(--cero);color:var(--acento);border-radius:99px;padding:2px 14px}
-.tecl{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.tecl button{min-height:50px;border-radius:14px;background:var(--fila);font-size:27px;font-weight:600}
-.tecl button:active{background:var(--linea)}
-.tecl .cero2{grid-column:span 2}
-.falta{min-height:24px;color:var(--suave);text-align:center}.falta.mal{color:var(--acento);font-weight:600}
+.tecl{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:8px;border-radius:18px;background:var(--fila)}
+.tecl button{min-height:52px;border-radius:10px;background:var(--tecla);box-shadow:0 2px 0 var(--canto);font-size:30px;line-height:1}
+.tecl button:active{background:var(--linea);box-shadow:none;transform:translateY(2px)}
+.tecl .t0{grid-column:2}.tecl .tb{background:none;box-shadow:none}
+.falta:not(:empty){min-height:24px}.falta{color:var(--suave);text-align:center}.falta.mal{color:var(--acento);font-weight:600}
 .ok{min-height:56px;border-radius:16px;background:var(--tinta);color:var(--fondo);font-size:22px}
 .pie{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--suave)}.pie button{min-height:44px;padding:0 4px;white-space:nowrap;text-decoration:underline;text-underline-offset:4px}
 .tag{color:var(--acento);font-size:18px}
@@ -165,7 +165,7 @@ button{user-select:none;-webkit-user-select:none;font:inherit;color:inherit;back
  .linea{min-height:52px;padding-left:10px;font-size:19px}
  .con-fichas .ron svg{height:17px}
  .panel.pop{padding:10px 16px 6px}.rondas button{min-height:88px}
- .panel.anota{gap:5px 12px;padding:8px 14px 10px}.anota .falta{min-height:20px;font-size:16px}.pie button{min-height:44px;font-size:16px}.tecl{gap:5px}.tecl button{min-height:44px}.ok{min-height:46px}
+ .panel.anota{gap:5px 12px;padding:8px 14px 10px}.anota .falta:not(:empty){min-height:20px;font-size:16px}.pie button{min-height:44px;font-size:16px}.tecl{gap:5px;padding:5px}.tecl button{min-height:44px}.ok{min-height:46px}
  .hoja,.hoja[data-v=partidas],.hoja[data-v=nueva]{padding-top:max(20px,env(safe-area-inset-top));padding-bottom:14px}.hoja h1{font-size:34px;margin-bottom:4px}.hoja:not(.ancha) .campos{grid-template-columns:1fr 1fr}
  .hoja[data-v=inicio]{padding-inline:max(20px,calc(50% - 320px));display:grid;grid-template-columns:1fr 1fr;align-content:safe center}.hoja[data-v=inicio] h1,.hoja[data-v=inicio] .fuerte{grid-column:1/-1}
 }
@@ -195,6 +195,14 @@ button{user-select:none;-webkit-user-select:none;font:inherit;color:inherit;back
 .tag{min-height:44px;padding:0 10px}
 .error{position:fixed;z-index:7;inset:auto 12px max(12px,env(safe-area-inset-bottom));padding:14px 18px;border-radius:14px;background:var(--acento);color:var(--fondo);font-weight:600}
 .panel p{font-size:20px;line-height:1.35}
+/* Ganador */
+.panel.ganador{width:min(560px,100% - 24px);padding:44px 24px 20px;text-align:center;gap:14px;animation:gana .45s cubic-bezier(.2,.9,.3,1)}
+.ganador .x{position:absolute;top:12px;right:12px}
+.ganador h2{display:block;flex:none;line-height:1.02}.ganador h2>*{display:block}.ganador h2 small{margin-bottom:8px}
+.ganador h2 b{font-size:clamp(44px,11vmin,84px);font-weight:600;color:var(--acento);overflow-wrap:anywhere}.ganador h2 span{font-size:clamp(34px,8vmin,60px)}
+.ganador p{color:var(--suave);margin-bottom:8px}
+@keyframes gana{from{opacity:0;transform:scale(.92)}}
+@media (prefers-reduced-motion:reduce){.panel.ganador{animation:none}}
 /* Muchos jugadores: el panel en columna usa dos por fila */
 @media (orientation:portrait) and (max-height:900px){.quien:has(.jug:nth-child(6)){grid-template-columns:1fr 1fr}.quien:has(.jug:nth-child(6)) .n{padding:0 10px;font-size:19px}.quien:has(.jug:nth-child(6)) .no{padding:0 6px;font-size:14px}.quien:has(.jug:nth-child(6)) strong{font-size:22px}}
 /* Muchos jugadores en pantalla estrecha: nombres en vertical para que se lean enteros */

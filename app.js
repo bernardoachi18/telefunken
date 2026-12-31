@@ -294,6 +294,11 @@ const tarjetas = (a, titulo) => pon(cab(titulo + cualMesa()) + `<div class="rond
 const quienEmpieza = () => tarjetas('empieza', '¿Quién empieza?');
 const quienSeFue = () => tarjetas('sefue', '¿Quién se fue?');
 const quienTerremoto = () => tarjetas('hizo', '¿Quién hizo el terremoto?');
+// Al terminar la última ronda de una mesa
+function hasGanado() {
+  const l = lideres(P);
+  pon(`<button class="x" data-a="x" aria-label="Cerrar">${TRAZO.x}</button><h2 id="titulo">${cualMesa()}<b>${esc(nombres(l))},</b><span>¡${l.length > 1 ? 'han' : 'has'} ganado!</span></h2><p>Con ${Math.min(...totales(P))} puntos</p>${boton('x', acabada(P) ? 'Ver resultado' : 'Volver a las mesas', '', 'ok')}`, 'ganador');
+}
 // Pide la ronda; si solo queda una, la pone en juego sin preguntar
 function siguienteRonda() {
   if (!P.empezo) return muestra(quienEmpieza);
@@ -325,8 +330,8 @@ function panelRonda() {
     const val = `<strong>${b === null ? '–' : k > 1 ? `${b * k}<small>${b} x${k}</small>` : b}</strong>`;
     return `<div class="jug ${j === sel ? 'sel' : ''}"><button class="n" data-a="j:${j}" aria-pressed="${j === sel}"><span>${esc(n)}${nota}</span>${val}</button>${turno && !r.terremoto ? `<button class="no" data-a="nobajo" aria-pressed="${r.noBajo}">No se<br>bajó x2</button>` : ''}</div>`;
   }).join('')}</div>
-  <div class="tecl">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-a="d:${d}">${d}</button>`).join('')}<button class="cero2" data-a="d:0">0</button><button data-a="borra" aria-label="Borrar número">${TRAZO.borra}</button></div>
-  <div class="falta ${error ? 'mal' : ''}" role="status">${esc(error || `Puntos de ${P.jugadores[sel]}, de 5 en 5`)}</div>
+  <div class="tecl" role="group" aria-label="Puntos de ${esc(P.jugadores[sel])}">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-a="d:${d}">${d}</button>`).join('')}<button class="t0" data-a="d:0">0</button><button class="tb" data-a="borra" aria-label="Borrar número">${TRAZO.borra}</button></div>
+  <div class="falta ${error ? 'mal' : ''}" role="status">${esc(error)}</div>
   ${lista ? `<div class="pie"><button data-a="vacia">Vaciar ronda</button><button data-a="otrofue">Cambiar quién se fue</button>${P.fichas.activo && i !== TRIO ? '<button data-a="compras">Compras</button>' : ''}</div>` : ''}
   <button class="ok" data-a="ok">${faltaOtro ? 'Siguiente jugador' : 'Guardar ronda'}</button>`, 'anota');
   const e = $('.jug.sel'), q = $('.quien'); // solo la lista, nunca la página
@@ -405,7 +410,10 @@ function guardaRonda() {
   r.lista = true; P.rondas[i] = r; if (P.enJuego === i) P.enJuego = null; P.cambio = Date.now();
   if (nuevaRonda) P.turno = (r.turno + 1) % P.jugadores.length;
   guarda(); cierra();
-  if (nuevaRonda && acabada(P)) ve(`final-${P.id}`);
+  if (!nuevaRonda || !fin(P)) return;
+  if (!acabada(P)) return muestra(hasGanado); // la otra mesa sigue jugando
+  addEventListener('hashchange', () => muestra(hasGanado), { once: true }); // cambiar de pantalla cierra los pop-ups
+  ve(`final-${P.id}`);
 }
 document.addEventListener('keydown', e => {
   if ($('#panel').hidden) return;
