@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es" data-estilo="retro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Telefunken</title>
+<meta name="claude:search" content="Marcador para partidas de telefunken con cartas físicas, de 2 a 8 jugadores. Tabla de siete rondas con totales, multiplicadores, botón de terremoto, partidas antiguas y dos estilos. Scoreboard, score keeper, marcador de cartas.">
+<meta name="description" content="Marcador para partidas de telefunken con cartas físicas.">
+<meta name="theme-color" content="#f7f2e8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Telefunken">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icono-512.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="preload" href="barlow-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app" hidden>
+  <header class="barra">
+    <h1 class="marca" id="marca">Telefunken</h1>
+    <div class="acciones">
+      <button class="sismo" id="sismo"></button>
+      <button class="siguiente" id="siguiente" hidden>Siguiente ronda</button>
+      <button class="menu" id="menu" aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 17h18"/></svg></button>
+    </div>
+  </header>
+  <main class="tele"><div class="tabla" id="tabla"></div></main>
+</div>
+<main class="hoja" id="hoja" hidden></main>
+<div class="velo" id="velo" hidden></div>
+<section class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="titulo" hidden></section>
+<svg class="grieta" id="grieta" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M-10 380 120 430 180 360 300 470 380 420 470 540 560 460 650 590 760 520 840 640 1010 580"/>
+  <path d="M300 470 260 600 330 700 290 830 350 1010M560 460 610 320 550 210 600 90 570-10M760 520 820 400 790 280 900 170M470 540 450 690 520 800"/>
+</svg>
+<div id="aviso" class="aviso" role="status"></div>
+<div id="error" class="error" role="alert" hidden>No se pudo guardar en este dispositivo. Si cierras la app, la partida se pierde.</div>
+<script src="app.js"></script>
+</body>
+</html>
