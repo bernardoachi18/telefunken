@@ -5,21 +5,32 @@ const RONDAS = ['Trío', '2 tríos', 'Cuadra', '2 cuadras', 'Quina', 'Chueca', '
 const MIN = 2, MAX = 8, FICHAS = 13, TRIO = 0, CLAVE = 'telefunken.v1';
 
 /* ---------- Datos ---------- */
+// Ojo: se ejecuta al arrancar, antes que los const de más abajo. Usar aquí solo funciones declaradas con «function».
 function lee() {
-  try { const d = JSON.parse(localStorage.getItem(CLAVE)); if (d && Array.isArray(d.partidas)) {
+  let texto = null;
+  try { texto = localStorage.getItem(CLAVE); } catch {}
+  if (!texto) return { estilo: 'retro', partidas: [] };
+  try {
+    const d = JSON.parse(texto);
     delete d.iconos;
     // El valor inicial era 5: pasa a 13 donde las compras nunca se activaron
     [d, ...d.partidas].forEach(o => { if (o.fichas && !o.fichas.activo && o.fichas.n === 5) o.fichas.n = FICHAS; });
-    d.partidas.forEach(p => { // completa partidas de versiones anteriores
-      p.turno ??= p.rondas.filter(r => r.lista).length % p.jugadores.length;
-      p.fichas ??= { activo: false, n: FICHAS }; p.enJuego ??= null;
-      p.rondas.forEach(r => r.compras ??= p.jugadores.map(() => 0));
-      p.empezo ??= true; p.grupo ??= p.id; p.mesa ??= 0;
-      if (p.enJuego === null) { const m = p.rondas.findIndex(aMedias); if (m >= 0) p.enJuego = m; }
-    });
+    d.partidas.forEach(completa);
     return d;
-  } } catch {}
-  return { estilo: 'retro', partidas: [] };
+  } catch (e) {
+    // Si algo falla, se aparta una copia intacta para que guardar no la pise
+    console.error('No se pudieron leer las partidas', e);
+    try { if (!localStorage.getItem(CLAVE + '.copia')) localStorage.setItem(CLAVE + '.copia', texto); } catch {}
+    return { estilo: 'retro', partidas: [] };
+  }
+}
+// Añade lo que les falte a las partidas de versiones anteriores
+function completa(p) {
+  p.turno ??= p.rondas.filter(r => r.lista).length % p.jugadores.length;
+  p.fichas ??= { activo: false, n: FICHAS }; p.enJuego ??= null;
+  p.rondas.forEach(r => r.compras ??= p.jugadores.map(() => 0));
+  p.empezo ??= true; p.grupo ??= p.id; p.mesa ??= 0;
+  if (p.enJuego === null) { const m = p.rondas.findIndex(aMedias); if (m >= 0) p.enJuego = m; }
 }
 let datos = lee(), P = null; // P: partida abierta
 function guarda() {
@@ -27,7 +38,7 @@ function guarda() {
 }
 // Las rondas se juegan en cualquier orden: la elige el del turno (P.turno)
 const rondaVacia = n => ({ base: Array(n).fill(null), seFue: null, turno: 0, noBajo: false, terremoto: false, lista: false, compras: Array(n).fill(0) });
-const aMedias = r => !r.lista && (r.terremoto || r.seFue !== null || r.base.some(b => b));
+function aMedias(r) { return !r.lista && (r.terremoto || r.seFue !== null || r.base.some(b => b)); }
 // Una partida puede tener 1 o 2 mesas: comparten «grupo» y cada una lleva su propia tabla
 const grupo = p => datos.partidas.filter(q => q.grupo === p.grupo).sort((a, b) => a.mesa - b.mesa);
 const acabada = p => grupo(p).every(fin);
